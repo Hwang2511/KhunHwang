@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Knapsack Problem Solver</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(135deg, #000 0%, #d63384 100%);
+      color: #000;         /* ตัวอักษรดำ */
+      min-height: 100vh;
+    }
+
+    h1 {
+      background: linear-gradient(90deg, #000 0%, #d63384 50%, #000 100%);
+      color: #fff;
+      padding: 25px 10px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(214, 51, 132, 0.4);
+      text-shadow: 1px 1px 2px #000, -1px -1px 2px #000;
+    }
+
+    @keyframes blinkBorder {
+      0%, 100% { border-color: #000; }
+      50% { border-color: #d63384; }
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+      border: 8px solid #d63384; /* กรอบชมพู */
+      animation: blinkBorder 5s infinite;
+    }
+
+    h2, h3 {
+      text-align: center;
+      background: linear-gradient(90deg, #000, #333, #000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: bold;
+      color: #000;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 8px;
+      border-radius: 6px;
+      border: 2px solid #000;
+      font-size: 14px;
+    }
+
+    button {
+      background: linear-gradient(45deg, #000, #d63384);
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: linear-gradient(45deg, #d63384, #000);
+      transform: scale(1.05);
+    }
+
+    .result {
+      background: #ffe6f0; /* ชมพูอ่อน */
+      padding: 15px;
+      margin-top: 20px;
+      border-radius: 8px;
+      border: 1px solid #000;
+      box-shadow: inset 0 0 10px rgba(214,51,132,0.3);
+      overflow-x: auto;   /* ✅ เลื่อนแนวนอนได้ */
+      overflow-y: auto;   /* ✅ เลื่อนแนวตั้งได้ */
+      max-height: 400px;  /* ✅ จำกัดความสูง */
+    }
+
+    /* กล่องสรุปผล */
+    .summary {
+      background: #fff;
+      border: 2px solid #d63384;
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 15px;
+      font-weight: bold;
+      font-size: 16px;
+      text-align: center;
+    }
+
+    /* ตาราง DP */
+    table {
+      border-collapse: collapse;
+      width: 90%;
+      margin: 10px auto;
+      border: 1px solid #000;
+    }
+
+    th, td {
+      border: 1px solid #000;
+      padding: 8px;
+      text-align: center;
+      min-width: 50px;
+      font-size: 12px;
+    }
+
+    th {
+      background: #d63384;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    tr:nth-child(even) td {
+      background: #fdfdfd;
+    }
+
+    tr:nth-child(odd) td {
+      background: #ffe6f0;
+    }
+
+    .result table {
+      margin-top: 10px;
+    }
+
+    /* highlight ช่อง optimal */
+    td.optimal {
+      background: #d63384 !important;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    /* ส่วนประวัติ */
+    .history-section {
+      background: #fff;
+      border: 2px solid #d63384;
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 20px;
+    }
+
+    .history-section h4 {
+      text-align: center;
+      color: #000;
+      margin-top: 0;
+      font-size: 16px;
+    }
+
+    .history-list {
+      max-height: 250px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+    }
+
+    .history-item {
+      padding: 10px;
+      border-bottom: 1px solid #eee;
+      cursor: pointer;
+      transition: 0.2s;
+      background: #f9f9f9;
+    }
+
+    .history-item:hover {
+      background: #ffe6f0;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+    }
+
+    .history-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-controls button {
+      padding: 8px 15px;
+      font-size: 12px;
+      font-weight: bold;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+      letter-spacing: 0.5px;
+      background: #dc3545 !important;
+      color: #fff !important;
+      border: 2px solid #000 !important;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .history-controls button:hover {
+      background: #c82333 !important;
+      box-shadow: 0 6px 12px rgba(220, 53, 69, 0.4);
+    }
+
+    /* Button variants */
+    .btn-pink,
+    .btn-pinkblack {
+      background: linear-gradient(45deg, #000 0%, #d63384 100%);
+      color: #fff;
+      border: 2px solid #000;
+      box-shadow: none;
+    }
+
+    .btn-pink:hover, .btn-pinkblack:hover {
+      transform: scale(1.03);
+      filter: brightness(1.05);
+    }
+
+    /* Batch input layout */
+    #batchInputMode .batch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 800px;
+      align-items: start;
+    }
+
+    #batchInputMode .batch-box {
+      background: #fff;
+      border: 2px solid #000;
+      border-radius: 8px;
+      padding: 12px;
+      min-width: 220px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    }
+
+    #batchInputMode label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #222;
+    }
+
+    #batchInputMode textarea {
+      width: 100%;
+      height: 56px;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-family: monospace;
+      box-sizing: border-box;
+      resize: vertical;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .container {
+        margin: 20px auto;
+        padding: 20px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        font-size: 14px;
+      }
+
+      .container {
+        max-width: 95%;
+        margin: 15px auto;
+        padding: 15px;
+        border: 5px solid #d63384;
+      }
+
+      h1 {
+        font-size: 20px;
+        padding: 15px 5px;
+      }
+
+      .table-box {
+        max-width: 95%;
+        width: 95%;
+      }
+
+      table {
+        font-size: 11px;
+      }
+
+      th, td {
+        padding: 5px;
+        min-width: 40px;
+      }
+
+      input, button {
+        padding: 8px;
+        margin: 6px;
+        font-size: 12px;
+      }
+
+      .detail-box {
+        max-width: 90%;
+        padding: 15px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        font-size: 12px;
+      }
+
+      .container {
+        max-width: 98%;
+        margin: 10px auto;
+        padding: 10px;
+        border: 3px solid #d63384;
+      }
+
+      h1 {
+        font-size: 16px;
+        padding: 10px 5px;
+        margin: 0 0 10px 0;
+      }
+
+      h2, h3 {
+        font-size: 14px;
+      }
+
+      input, button {
+        width: 100%;
+        padding: 10px 5px;
+        margin: 5px 0;
+        font-size: 12px;
+        box-sizing: border-box;
+      }
+
+      #batchInputMode .batch-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .table-box {
+        max-width: 100%;
+        width: 100%;
+        padding: 10px;
+      }
+
+      table {
+        font-size: 10px;
+        width: 100%;
+      }
+
+      th, td {
+        padding: 3px;
+        min-width: 30px;
+        font-size: 9px;
+      }
+
+      .history-section {
+        padding: 10px;
+      }
+
+      .detail-box {
+        max-width: 95%;
+        width: 95%;
+        padding: 10px;
+        margin: 10px auto;
+      }
+
+      .detail-section {
+        padding: 8px;
+        margin-bottom: 10px;
+      }
+
+      pre {
+        font-size: 9px;
+        padding: 5px;
+      }
+
+      .summary {
+        font-size: 12px;
+        padding: 8px;
+      }
+
+      button {
+        min-width: 100px;
+      }
+
+      .history-list {
+        max-height: 200px;
+      }
+
+      .history-item {
+        padding: 8px;
+        font-size: 11px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      #batchInputMode .batch-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Modal สำหรับดูรายละเอียดประวัติ */
+    .detail-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .detail-modal.show {
+      display: flex;
+    }
+
+    /* Modal สำหรับตาราง DP */
+    .table-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .table-modal.show {
+      display: flex;
+    }
+
+    .table-box {
+      background: #fff;
+      border: 3px solid #d63384;
+      border-radius: 10px;
+      padding: 25px;
+      max-width: 95%;
+      width: 1000px;
+      max-height: 90vh;
+      overflow: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      margin: 20px auto;
+    }
+
+    .table-box h3 {
+      color: #000;
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .table-close {
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      color: #fff;
+      cursor: pointer;
+      transition: 0.2s;
+      background: #dc3545;
+      width: 35px;
+      height: 35px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+    }
+
+    .table-close:hover {
+      background: #c82333;
+      color: #fff;
+    }
+
+    .detail-box {
+      background: #fff;
+      border: 3px solid #d63384;
+      border-radius: 10px;
+      padding: 25px;
+      max-width: 800px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      margin: 20px auto;
+    }
+
+    .detail-box h3 {
+      color: #000;
+      margin-top: 0;
+      text-align: center;
+    }
+
+    .detail-close {
+      float: right;
+      font-size: 24px;
+      font-weight: bold;
+      color: #000;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .detail-close:hover {
+      color: #666;
+    }
+
+    .detail-content {
+      margin-top: 15px;
+    }
+
+    .detail-section {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border: 2px solid #000;
+    }
+
+    .detail-section h5 {
+      color: #000;
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+
+    .detail-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .detail-buttons button {
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+
+    /* Custom Alert Modal */
+    .alert-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .alert-modal.show {
+      display: flex;
+    }
+
+    .alert-box {
+      background: linear-gradient(135deg, #000 0%, #d63384 100%);
+      border: 3px solid #000000;
+      border-radius: 10px;
+      padding: 25px;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(214, 51, 132, 0.5);
+    }
+
+    .alert-box h3 {
+      color: #fff;
+      margin-top: 0;
+      font-size: 18px;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+    }
+
+    .alert-box p {
+      color: #fff;
+      margin: 10px 0;
+      font-size: 14px;
+      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+    }
+
+    .alert-box button {
+      background: #fff;
+      color: #d63384;
+      border: 2px solid #d63384;
+      padding: 10px 25px;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 14px;
+    }
+
+    .alert-box button:hover {
+      background: #d63384;
+      color: #fff;
+    }
+
+    /* Alert Box Text Colors */
+    #alertTitle {
+      color: #fff !important;
+    }
+
+    #alertMessage {
+      color: #fff !important;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      .container {
+        max-width: 95%;
+        margin: 20px auto;
+        padding: 15px;
+      }
+
+      h1 {
+        font-size: 24px !important;
+      }
+
+      input, button {
+        padding: 8px;
+        margin: 6px;
+        font-size: 12px;
+      }
+
+      label {
+        display: block;
+        margin: 8px 0;
+        font-size: 12px;
+      }
+
+      #items {
+        margin: 10px 0;
+      }
+
+      th, td {
+        padding: 8px !important;
+        min-width: 60px !important;
+        font-size: 12px !important;
+      }
+
+      .result {
+        padding: 10px;
+        max-height: 300px;
+      }
+
+      .detail-box {
+        width: 95% !important;
+        padding: 15px !important;
+        max-width: none !important;
+      }
+
+      .alert-box {
+        width: 90% !important;
+        max-width: 350px !important;
+        padding: 20px !important;
+      }
+
+      .history-list {
+        max-height: 200px;
+      }
+
+      .history-controls {
+        flex-direction: column;
+      }
+
+      .history-controls button {
+        width: 100%;
+      }
+
+      .summary {
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        max-width: 100%;
+        margin: 10px;
+        padding: 10px;
+        border-radius: 8px;
+      }
+
+      h1 {
+        font-size: 20px !important;
+      }
+
+      input, button {
+        padding: 6px;
+        margin: 4px;
+        font-size: 11px;
+      }
+
+      label {
+        font-size: 11px;
+        margin: 6px 0;
+      }
+
+      th, td {
+        padding: 6px !important;
+        min-width: 50px !important;
+        font-size: 10px !important;
+      }
+
+      .result {
+        padding: 8px;
+        max-height: 250px;
+      }
+
+      .detail-box {
+        width: 100% !important;
+        padding: 12px !important;
+        max-width: none !important;
+        border-radius: 8px !important;
+      }
+
+      .alert-box {
+        width: 95% !important;
+        max-width: 300px !important;
+        padding: 15px !important;
+      }
+
+      .alert-box h3 {
+        font-size: 16px !important;
+      }
+
+      .alert-box p {
+        font-size: 12px !important;
+      }
+
+      .history-list {
+        max-height: 150px;
+      }
+
+      .summary {
+        font-size: 12px;
+      }
+
+      .history-section h4 {
+        font-size: 14px !important;
+      }
+
+      .detail-section h5 {
+        font-size: 14px !important;
+      }
+    }
+
+    /* Input Fields Layout */
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: center;
+      margin: 15px 0;
+    }
+
+    .input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-group label {
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    .input-group input {
+      margin: 0;
+    }
+
+    .item-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      align-items: center;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 6px;
+    }
+
+    @media (max-width: 768px) {
+      .input-row {
+        gap: 10px;
+        margin: 10px 0;
+      }
+
+      .input-group {
+        gap: 6px;
+      }
+
+      .item-row {
+        gap: 10px;
+        padding: 8px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .input-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .input-group {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .item-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .input-group input {
+        width: calc(100% - 20px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1 style="text-align: center; color: #ffffff; margin-top: 0; font-size: 28px;">ระบบอัลกอริทึมวิธีแก้ปัญหา 
+      <br>Knapsack Problem</h1>
+    
+    <br>
+    
+    <div class="input-row" id="input-section">
+      <div class="input-group">
+        <label>จำนวนสิ่งของ (n):</label>
+        <input type="number" id="n" value="">
+      </div>
+      <div class="input-group">
+        <label>ความจุเป้ (W):</label>
+        <input type="number" id="capacity" value="">
+      </div>
+    </div>
+    
+    <!-- ส่วนแสดงปุ่มเลือกโหมด (ปกติ) -->
+    <div id="modeSelector" style="text-align: left; margin: 15px 0; display: flex; gap: 10px;">
+      
+      <button class="btn-pinkblack" onclick="showBatchMode()">เพิ่มแบบหลายรายการ</button>
+      <button class="btn-pink" onclick="addItems()">เพิ่มรายการสิ่งของแบบกรอกเอง</button>
+    </div>
+    
+    <!-- ส่วนป้อนข้อมูลแบบเดี่ยว -->
+    <div id="singleInputMode" style="display: none;">
+      <div style="text-align: left; margin: 15px 0;">
+        <div id="items"></div>
+        <div style="display: flex; gap: 10px; justify-content: flex-start; margin-top: 15px;">
+          <button onclick="solve()" style="background: linear-gradient(45deg, #000, #d63384); color: #fff; border: 2px solid #000; padding: 10px 20px; font-weight: bold;">คำนวณ</button>
+          <button onclick="cancelInputMode()" style="background: #dc3545; color: #fff; border: 2px solid #000; padding: 10px 20px;">ยกเลิก</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- ส่วนป้อนข้อมูลแบบหลายรายการ -->
+    <div id="batchInputMode" style="display: none; margin: 15px 0;">
+      <label style="display: block; margin-bottom: 8px;"><strong>ป้อนข้อมูลหลายรายการ:</strong></label>
+      
+
+      <div class="batch-grid">
+        <div class="batch-box">
+          <label><strong>มูลค่า (v)</strong></label>
+          <textarea id="batchValues" placeholder="เช่น 10,20,30 หรือ 10 20 30"></textarea>
+        </div>
+
+        <div class="batch-box">
+          <label><strong>น้ำหนัก (w)</strong></label>
+          <textarea id="batchWeights" placeholder="เช่น 2,3,5 หรือ 2 3 5"></textarea>
+        </div>
+      </div>
+
+      <div style="text-align: left; margin-top: 10px; display: flex; gap: 8px;">
+        <button onclick="solve()" style="margin-right: 8px;">คำนวณ</button>
+        <button onclick="cancelInputMode()" style="background: #ff2a00ec; color: #fff;">ยกเลิก</button>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin: 20px 0;">
+      <button id="resetBtn" onclick="resetForm()" style="background: linear-gradient(45deg, #140012, #000000); display: block; width: fit-content; margin: 0 auto;">คำนวณใหม่</button>
+    </div>
+
+    <div id="fractional" class="result" style="display: none;"></div>
+    <div id="zeroone" class="result" style="display: none;"></div>
+
+    <!-- ส่วนประวัติ -->
+    <div class="history-section">
+      <h4>📋 ประวัติการคำนวณ</h4>
+      <div class="history-list" id="historyList"></div>
+      <div class="history-controls">
+        <button onclick="clearHistory()" style="color: #fff;">ล้างประวัติ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal สำหรับแสดงรายละเอียดประวัติ -->
+  <div class="detail-modal" id="detailModal">
+    <div class="detail-box">
+      <span class="detail-close" onclick="closeDetail()">&times;</span>
+      <h3>📊 รายละเอียดการคำนวณ</h3>
+      <div class="detail-content" id="detailContent"></div>
+      <div class="detail-buttons">
+        <button onclick="closeDetail()">ปิด</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal สำหรับแสดงตาราง DP -->
+  <div class="table-modal" id="tableModal">
+    <div class="table-box">
+      <span class="table-close" onclick="closeTableModal()">&times;</span>
+      <h3>📊 ตาราง Dynamic Programming (DP)</h3>
+      <div id="tableContent"></div>
+    </div>
+  </div>
+
+  <!-- Custom Alert Modal -->
+  <div class="alert-modal" id="alertModal">
+    <div class="alert-box">
+      <h3 id="alertTitle">ข้อความ</h3>
+      <p id="alertMessage"></p>
+      <button onclick="closeAlert()">ยืนยัน</button>
+    </div>
+  </div>
+
+<script>
+// ตัวแปรเก็บประวัติ
+let calculationHistory = JSON.parse(localStorage.getItem('knapsackHistory')) || [];
+let lastResultData = JSON.parse(localStorage.getItem('knapsackLastResult')) || null;
+let dpTableHTMLStorage = {}; // เก็บ dpTableHTML ไว้
+
+// ฟังก์ชันบันทึกผลลัพธ์ล่าสุด
+function saveLastResult(resultHTML, tableHTML, maxValue, selected) {
+  lastResultData = {
+    resultHTML: resultHTML,
+    tableHTML: tableHTML,
+    maxValue: maxValue,
+    selected: selected,
+    timestamp: new Date().getTime()
+  };
+  localStorage.setItem('knapsackLastResult', JSON.stringify(lastResultData));
+  document.getElementById('resetBtn').style.display = 'block';
+}
+
+// ฟังก์ชันโหลดผลลัพธ์ล่าสุด
+function loadLastResult() {
+  if (lastResultData && lastResultData.resultHTML) {
+    document.getElementById("zeroone").style.display = "block";
+    document.getElementById("zeroone").innerHTML = lastResultData.resultHTML;
+    window.dpTableData = {
+      html: lastResultData.tableHTML,
+      maxValue: lastResultData.maxValue,
+      selected: lastResultData.selected
+    };
+    document.getElementById('resetBtn').style.display = 'block';
+  }
+}
+
+// ฟังก์ชันลบผลลัพธ์ล่าสุด
+function clearLastResult() {
+  lastResultData = null;
+  localStorage.removeItem('knapsackLastResult');
+  document.getElementById('resetBtn').style.display = 'none';
+}
+
+// โหลดผลลัพธ์เมื่อหน้าโหลด
+window.addEventListener('load', function() {
+  displayHistory();
+  loadLastResult();
+});
+function showAlert(title, message) {
+  document.getElementById("alertTitle").textContent = title;
+  document.getElementById("alertMessage").textContent = message;
+  document.getElementById("alertModal").classList.add("show");
+}
+
+function closeAlert() {
+  document.getElementById("alertModal").classList.remove("show");
+}
+
+// ปิด alert modal เมื่อคลิกนอก alert box
+window.addEventListener('click', function(event) {
+  let modal = document.getElementById("alertModal");
+  if (event.target === modal) {
+    modal.classList.remove("show");
+  }
+});
+
+// แสดงประวัติเมื่อโหลดหน้า
+window.addEventListener('load', function() {
+  displayHistory();
+});
+
+function displayHistory() {
+  let historyList = document.getElementById("historyList");
+  if (calculationHistory.length === 0) {
+    historyList.innerHTML = '<div style="text-align: center; padding: 15px; color: #999;">ยังไม่มีประวัติการคำนวณ</div>';
+    return;
+  }
+  
+  historyList.innerHTML = calculationHistory.map((item, index) => `
+    <div class="history-item" onclick="viewDetail(${index})">
+      <strong>การคำนวณที่ ${calculationHistory.length - index}</strong><br>
+      <small>เวลา: ${item.timestamp}</small><br>
+      <small>n=${item.n}, W=${item.W} | Fractional: ${item.fracValue.toFixed(2)} | 0/1: ${item.zeroOneValue}</small>
+    </div>
+  `).join('');
+}
+
+function viewDetail(index) {
+  let item = calculationHistory[index];
+  let content = `
+    <div class="detail-section">
+      <h5>📝 ข้อมูลปัญหา</h5>
+      <p><strong>เวลา:</strong> ${item.timestamp}</p>
+      <p><strong>จำนวนสิ่งของ (n):</strong> ${item.n}</p>
+      <p><strong>ความจุเป้ (W):</strong> ${item.W}</p>
+    </div>
+
+    <div class="detail-section">
+      <h5>📦 รายการสิ่งของ</h5>
+      <table style="width: 100%; border-collapse: collapse;">
+        <tr style="background: #d63384; color: #fff;">
+          <th style="border: 1px solid #d63384; padding: 8px;">Item</th>
+          <th style="border: 1px solid #d63384; padding: 8px;">น้ำหนัก (w)</th>
+          <th style="border: 1px solid #d63384; padding: 8px;">มูลค่า (v)</th>
+          <th style="border: 1px solid #d63384; padding: 8px;">อัตราส่วน (v/w)</th>
+        </tr>
+  `;
+  
+  for (let i = 0; i < item.items.length; i++) {
+    let ratio = (item.items[i].v / item.items[i].w).toFixed(2);
+    content += `
+      <tr style="background: ${i % 2 === 0 ? '#ffe6f0' : '#fff'};">
+        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">Item ${i+1}</td>
+        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${item.items[i].w}</td>
+        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${item.items[i].v}</td>
+        <td style="border: 1px solid #ddd; padding: 8px; text-align: center;">${ratio}</td>
+      </tr>
+    `;
+  }
+  
+  content += `
+    </table>
+    </div>
+
+    <div class="detail-section">
+      <h5>🎯 Fractional Knapsack (Greedy)</h5>
+      <p><strong>ค่าสูงสุด:</strong> <span style="color: #d63384; font-size: 18px; font-weight: bold;">${item.fracValue.toFixed(2)}</span></p>
+      <p><strong>รายการที่เลือก:</strong></p>
+      <pre style="background: #fff; border: 1px solid #ddd; padding: 10px; border-radius: 4px; overflow-x: auto;">${item.fracDetails || 'ไม่มีข้อมูล'}</pre>
+    </div>
+
+    <div class="detail-section">
+      <h5>🏆 0/1 Knapsack (Dynamic Programming)</h5>
+      <p><strong>ค่าสูงสุด:</strong> <span style="color: #d63384; font-size: 18px; font-weight: bold;">${item.zeroOneValue}</span></p>
+      <p><strong>สิ่งของที่เลือก:</strong> <strong style="color: #d63384;">${item.selected}</strong></p>
+      <div style="margin-top: 15px; border: 1px solid #ddd; padding: 10px; border-radius: 4px; overflow-x: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h6 style="margin: 0; color: #000;">📊 ตาราง Dynamic Programming</h6>
+          <button onclick="openDetailTableModalByIndex(${index});" style="background: linear-gradient(45deg, #000, #d63384); color: #fff; border: 2px solid #000; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;">ดูตารางทั้งหมด</button>
+        </div>
+        ${item.dpTableHTML ? item.dpTableHTML : 'ไม่มีข้อมูลตาราง DP'}
+      </div>
+    </div>
+  `;
+
+  document.getElementById("detailContent").innerHTML = content;
+  document.getElementById("detailModal").classList.add("show");
+}
+
+function closeDetail() {
+  document.getElementById("detailModal").classList.remove("show");
+}
+
+function openDetailTableModal() {
+  if (window.detailTableHTML) {
+    document.getElementById("tableContent").innerHTML = window.detailTableHTML;
+    document.getElementById("tableModal").classList.add("show");
+  }
+}
+
+function openDetailTableModalByIndex(index) {
+  if (calculationHistory[index] && calculationHistory[index].dpTableHTML) {
+    document.getElementById("tableContent").innerHTML = calculationHistory[index].dpTableHTML;
+    document.getElementById("tableModal").classList.add("show");
+  }
+}
+
+function openDetailTableModalByIndex(index) {
+  if (calculationHistory[index] && calculationHistory[index].dpTableHTML) {
+    document.getElementById("tableContent").innerHTML = calculationHistory[index].dpTableHTML;
+    document.getElementById("tableModal").classList.add("show");
+  }
+}
+
+function openTableModal(tableId) {
+  if (window.dpTableData) {
+    document.getElementById("tableContent").innerHTML = window.dpTableData.html;
+    document.getElementById("tableModal").classList.add("show");
+  }
+}
+
+function closeTableModal() {
+  document.getElementById("tableModal").classList.remove("show");
+}
+
+// ปิด modal เมื่อคลิกนอก table box
+window.addEventListener('click', function(event) {
+  let tableModal = document.getElementById("tableModal");
+  if (event.target === tableModal) {
+    tableModal.classList.remove("show");
+  }
+});
+
+function clearHistory() {
+  if (confirm('คุณแน่ใจหรือว่าต้องการล้างประวัติทั้งหมด?')) {
+    calculationHistory = [];
+    localStorage.removeItem('knapsackHistory');
+    displayHistory();
+    showAlert('', 'ล้างประวัติแล้ว');
+  }
+}
+
+function saveToHistory(n, W, items, fracValue, fracDetails, zeroOneValue, selected, dpTableHTML) {
+  let now = new Date();
+  let timestamp = now.toLocaleString('th-TH');
+  
+  calculationHistory.unshift({
+    timestamp: timestamp,
+    n: n,
+    W: W,
+    items: items,
+    fracValue: fracValue,
+    fracDetails: fracDetails,
+    zeroOneValue: zeroOneValue,
+    selected: selected,
+    dpTableHTML: dpTableHTML
+  });
+  
+  // เก็บสูงสุด 20 รายการ
+  if (calculationHistory.length > 20) {
+    calculationHistory.pop();
+  }
+  
+  localStorage.setItem('knapsackHistory', JSON.stringify(calculationHistory));
+  displayHistory();
+}
+
+function addItems() {
+  let n = document.getElementById("n").value.trim();
+  let W = document.getElementById("capacity").value.trim();
+  
+  // ตรวจสอบว่ากรอกจำนวนสิ่งของหรือไม่
+  if (!n || n === "") {
+    showAlert('', 'กรุณากรอกจำนวนสิ่งของ (n) ก่อน');
+    return;
+  }
+  
+  // ตรวจสอบว่ากรอกความจุเป้หรือไม่
+  if (!W || W === "") {
+    showAlert('', 'กรุณากรอกความจุเป้ (W) ก่อน');
+    return;
+  }
+  
+  // ตรวจสอบว่า n เป็นจำนวนเต็มบวกหรือไม่
+  n = parseInt(n, 10);
+  if (!Number.isInteger(n) || n <= 0) {
+    showAlert('', 'จำนวนสิ่งของต้องเป็นจำนวนเต็มที่มากกว่า 0');
+    return;
+  }
+  
+  // ตรวจสอบว่า W เป็นจำนวนเต็มบวกหรือไม่
+  W = parseInt(W, 10);
+  if (!Number.isInteger(W) || W < 0) {
+    showAlert('', 'ความจุเป้ต้องเป็นจำนวนเต็มที่มากกว่าหรือเท่ากับ 0');
+    return;
+  }
+  
+  let itemsDiv = document.getElementById("items");
+  itemsDiv.innerHTML = "";
+  
+  for (let i = 0; i < n; i++) {
+    itemsDiv.innerHTML += `
+      <div class="item-row">
+        <div class="input-group">
+          <label>Item ${i+1} มูลค่า (v):</label>
+          <input type="number" id="v${i}" value="" placeholder="เช่น 100">
+        </div>
+        <div class="input-group">
+          <label>น้ำหนัก (w):</label>
+          <input type="number" id="w${i}" value="" placeholder="เช่น 5">
+        </div>
+      </div>
+    `;
+  }
+  
+  // แสดง singleInputMode และซ่อน modeSelector
+  document.getElementById('modeSelector').style.display = 'none';
+  document.getElementById('singleInputMode').style.display = 'block';
+  document.getElementById('batchInputMode').style.display = 'none';
+}
+
+function showBatchMode() {
+  document.getElementById('modeSelector').style.display = 'none';
+  document.getElementById('singleInputMode').style.display = 'none';
+  document.getElementById('batchInputMode').style.display = 'block';
+}
+
+function cancelInputMode() {
+  document.getElementById('modeSelector').style.display = 'flex';
+  document.getElementById('singleInputMode').style.display = 'none';
+  document.getElementById('batchInputMode').style.display = 'none';
+  
+  // ล้างข้อมูล
+  document.getElementById('n').value = 0;
+  document.getElementById('items').innerHTML = '';
+  document.getElementById('batchWeights').value = '';
+  document.getElementById('batchValues').value = '';
+}
+
+function importBatchItems() {
+  const weightsData = document.getElementById('batchWeights').value.trim();
+  const valuesData = document.getElementById('batchValues').value.trim();
+  const orientation = document.querySelector('input[name="batchOrientation"]:checked')?.value || 'vertical';
+
+  if (!weightsData || !valuesData) {
+    showAlert('', 'กรุณาป้อนข้อมูลน้ำหนักและมูลค่า');
+    return;
+  }
+
+  const parseList = (text, orient) => {
+    if (orient === 'vertical') {
+      return text.split(/\r?\n/).map(s => s.trim()).filter(s => s !== '');
+    } else {
+      // แนวนอน: แยกด้วย comma ; หรือ whitespace หรือ tab
+      return text.split(/[,;\t\s]+/).map(s => s.trim()).filter(s => s !== '');
+    }
+  };
+
+  const weightStrs = parseList(weightsData, orientation);
+  const valueStrs = parseList(valuesData, orientation);
+
+  const weights = weightStrs.map(w => parseFloat(w)).filter(w => !isNaN(w));
+  const values = valueStrs.map(v => parseFloat(v)).filter(v => !isNaN(v));
+
+  if (weights.length !== values.length) {
+    showAlert('', `จำนวนน้ำหนัก (${weights.length}) ต่างจากจำนวนมูลค่า (${values.length})`);
+    return;
+  }
+
+  if (weights.length === 0) {
+    showAlert('', 'ไม่มีข้อมูลที่ถูกต้อง');
+    return;
+  }
+
+  const itemsDiv = document.getElementById('items');
+  itemsDiv.innerHTML = '';
+
+  for (let i = 0; i < weights.length; i++) {
+    itemsDiv.innerHTML += `
+      <div class="item-row">
+        <div class="input-group">
+          <label>Item ${i+1} มูลค่า:</label>
+          <input type="number" id="v${i}" value="${values[i]}">
+        </div>
+        <div class="input-group">
+          <label>น้ำหนัก:</label>
+          <input type="number" id="w${i}" value="${weights[i]}">
+        </div>
+      </div>
+    `;
+  }
+
+  // ตั้งค่า n
+  document.getElementById('n').value = weights.length;
+
+  // กลับไปแสดง modeSelector และ items
+  document.getElementById('modeSelector').style.display = 'flex';
+  document.getElementById('batchInputMode').style.display = 'none';
+  document.getElementById('items').style.display = 'block';
+
+  // ล้าง batch input
+  document.getElementById('batchWeights').value = '';
+  document.getElementById('batchValues').value = '';
+  showAlert('สำเร็จ', `นำเข้า ${weights.length} รายการเรียบร้อย`);
+}
+
+function resetForm() {
+  // ล้างฟอร์มอินพุท
+  document.getElementById("n").value = 0;
+  document.getElementById("capacity").value = 0;
+  
+  // ล้างผลลัพธ์
+  document.getElementById("fractional").innerHTML = '';
+  document.getElementById("zeroone").innerHTML = '';
+  
+  // ซ่อนปุ่มคำนวณใหม่
+  document.getElementById('resetBtn').style.display = 'none';
+  
+  // ล้างเพียงผลลัพธ์ล่าสุด (เก็บประวัติไว้)
+  lastResultData = null;
+  localStorage.removeItem('knapsackLastResult');
+  
+  // กลับไปแสดง modeSelector และซ่อนส่วนอื่นๆ
+  cancelInputMode();
+  
+  // แสดงข้อความยืนยัน และรีเฟรชหน้า
+  showAlert('', 'ระบบจะนำคุณเริ่มคำนวณใหม่');
+  
+  // รีเฟรชหน้าเว็บเมื่อปิด alert
+  setTimeout(() => {
+    location.reload();
+  }, 2500);
+}
+
+function solve() {
+  // ลบผลลัพธ์ล่าสุดเมื่อคำนวณใหม่
+  clearLastResult();
+  
+  // ตรวจสอบว่าอยู่ในโหมด batch หรือไม่
+  if (document.getElementById('batchInputMode').style.display !== 'none') {
+    // อยู่ในโหมด batch (แนวนอนเท่านั้น)
+    const weightsData = document.getElementById('batchWeights').value.trim();
+    const valuesData = document.getElementById('batchValues').value.trim();
+
+    if (!weightsData || !valuesData) {
+      showAlert('', 'กรุณาป้อนข้อมูลน้ำหนักและมูลค่า)');
+      return;
+    }
+
+    // แนวนอน: แยกด้วย comma ; หรือ whitespace หรือ tab
+    const splitHorizontal = (text) => text.split(/[,;\t\s]+/).map(s => s.trim()).filter(s => s !== '');
+
+    const weightStrs = splitHorizontal(weightsData);
+    const valueStrs = splitHorizontal(valuesData);
+
+    const weights = weightStrs.map(w => parseFloat(w)).filter(w => !isNaN(w));
+    const values = valueStrs.map(v => parseFloat(v)).filter(v => !isNaN(v));
+
+    if (weights.length !== values.length) {
+      showAlert('', `จำนวนน้ำหนัก (${weights.length}) ต่างจากจำนวนมูลค่า (${values.length})`);
+      return;
+    }
+
+    if (weights.length === 0) {
+      showAlert('', 'ไม่มีข้อมูลที่ถูกต้อง');
+      return;
+    }
+
+    // สร้างช่องป้อนข้อมูลจากข้อมูล batch (แต่ไม่ซ่อนหน้าป้อนข้อมูล)
+    const itemsDiv = document.getElementById('items');
+    itemsDiv.innerHTML = '';
+
+    for (let i = 0; i < weights.length; i++) {
+      itemsDiv.innerHTML += `
+        <div class="item-row">
+          <div class="input-group">
+            <label>Item ${i+1} มูลค่า:</label>
+            <input type="number" id="v${i}" value="${values[i]}">
+          </div>
+          <div class="input-group">
+            <label>น้ำหนัก:</label>
+            <input type="number" id="w${i}" value="${weights[i]}">
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById('n').value = weights.length;
+    // อย่าเปลี่ยนการมองเห็นของโหมดป้อนข้อมูล — ให้คงอยู่หลังคำนวณ
+  }
+  
+  let n = parseInt(document.getElementById("n").value, 10);
+  let W = parseInt(document.getElementById("capacity").value, 10);
+
+  if (!Number.isInteger(n) || n <= 0) {
+    showAlert('', 'กรุณาใส่จำนวนสิ่งของ (n) ให้ถูกต้อง (จำนวนเต็มมากกว่า 0)');
+    return;
+  }
+
+  if (!Number.isInteger(W) || W < 0) {
+    showAlert('', 'กรุณาใส่ความจุเป้ (W) ให้ถูกต้อง (จำนวนเต็ม >= 0)');
+    return;
+  }
+
+  // ป้องกันการสร้าง DP ขนาดใหญ่เกินไป
+  if (W > 2000) {
+    if (!confirm('ความจุ W ใหญ่ (>' + 2000 + '). การคำนวณอาจช้า/หน่วง ต้องการดำเนินการต่อหรือไม่?')) return;
+  }
+  let originalItems = [];
+
+for (let i = 0; i < n; i++) {
+  let w = parseFloat(document.getElementById("w"+i).value);
+  let v = parseFloat(document.getElementById("v"+i).value);
+  originalItems.push({w, v, index: i+1});
+}
+
+// ตรวจสอบความถูกต้องของข้อมูลรายการ
+for (let i = 0; i < originalItems.length; i++) {
+  const it = originalItems[i];
+  if (!isFinite(it.w) || !isFinite(it.v) || isNaN(it.w) || isNaN(it.v)) {
+    showAlert('', `พบค่าว่างหรือไม่ใช่ตัวเลขที่ Item ${it.index}`);
+    return;
+  }
+  if (it.w <= 0) {
+    showAlert('', `น้ำหนักของ Item ${it.index} ต้องมากกว่า 0`);
+    return;
+  }
+}
+
+// copy ไปใช้ fractional
+let items = originalItems.map(item => ({
+  ...item,
+  ratio: item.v / item.w
+}));
+
+
+  // Fractional Knapsack (Greedy)
+  // Fractional Knapsack (Greedy)
+// Fractional Knapsack (Greedy)
+items.sort((a,b)=>b.ratio - a.ratio);
+
+
+let remaining = W;
+let maxValueFrac = 0;
+
+let fracTable = `
+<table>
+<tr>
+<th>ลำดับ</th>
+<th>น้ำหนัก (w)</th>
+<th>มูลค่า (v)</th>
+<th>อัตราส่วน (v/w)</th>
+<th>สัดส่วนที่เลือก</th>
+<th>มูลค่าที่ได้รับ</th>
+</tr>
+`;
+
+for (let item of items) {
+
+  let take = 0;
+  let valueGained = 0;
+
+  if (remaining >= item.w) {
+    take = 1;
+    remaining -= item.w;
+    valueGained = item.v;
+  } 
+  else if (remaining > 0) {
+    take = remaining / item.w;
+    valueGained = item.v * take;
+    remaining = 0;
+  }
+
+  maxValueFrac += valueGained;
+
+  fracTable += `
+  <tr>
+    <td> ${item.index}</td>
+    <td>${item.v}</td>
+    <td>${item.w}</td>
+    <td>${item.ratio.toFixed(2)}</td>
+    <td>${take.toFixed(2)}</td>
+    <td>${valueGained.toFixed(2)}</td>
+  </tr>
+  `;
+}
+
+fracTable += "</table>";
+
+document.getElementById("fractional").style.display = "block";
+document.getElementById("fractional").innerHTML =
+  `<h3>Fractional Knapsack</h3>
+   <div class="summary">Max Value = ${maxValueFrac.toFixed(2)}</div>
+   ${fracTable}`;
+
+
+
+  // 0/1 Knapsack (DP)
+  let dp = Array.from({length: n+1}, ()=>Array(W+1).fill(0));
+  for (let i=1;i<=n;i++){
+    for (let w=0;w<=W;w++){
+      if (originalItems[i-1].w <= w){
+  dp[i][w] = Math.max(
+      dp[i-1][w],
+      originalItems[i-1].v + dp[i-1][w-originalItems[i-1].w]
+  );
+} else {
+  dp[i][w] = dp[i-1][w];
+}
+
+    }
+  }
+  let maxValue01 = dp[n][W];
+
+  // Backtrack หาสิ่งของที่เลือก
+  let w = W;
+  let selected = [];
+  for (let i=n; i>0; i--){
+    if (dp[i][w] !== dp[i-1][w]) {
+      selected.push("Item " + originalItems[i-1].index);
+w -= originalItems[i-1].w;
+
+    }
+  }
+  selected.reverse();
+
+  // สร้างตาราง DP
+ // สร้างตารางแบบ Vi Wi j=0..W
+let tableHTML = "<table>";
+
+// Header
+tableHTML += "<tr>";
+tableHTML += "<th>Vi</th><th>Wi</th>";
+for (let j = 0; j <= W; j++) {
+  tableHTML += `<th>${j}</th>`;
+}
+tableHTML += "</tr>";
+
+// Row i = 0
+tableHTML += "<tr><td>0</td><td>0</td>";
+for (let j = 0; j <= W; j++) {
+  tableHTML += `<td>${dp[0][j]}</td>`;
+}
+tableHTML += "</tr>";
+
+// Rows 1..n
+for (let i = 1; i <= n; i++) {
+
+  tableHTML += "<tr>";
+
+  tableHTML += `<td>${originalItems[i-1].v}</td>`;
+  tableHTML += `<td>${originalItems[i-1].w}</td>`;
+
+  for (let j = 0; j <= W; j++) {
+
+    if (i === n && j === W) {
+      tableHTML += `<td class="optimal">${dp[i][j]}</td>`;
+    } else {
+      tableHTML += `<td>${dp[i][j]}</td>`;
+    }
+
+  }
+
+  tableHTML += "</tr>";
+}
+
+tableHTML += "</table>";
+
+  const tableId = "dpTableModal_" + Date.now();
+  
+  const resultHTML = `<h3>0/1 Knapsack</h3>
+     <div class="summary">
+       Max Value = ${maxValue01}<br>
+       Selected Items: ${selected.join(", ") || "ไม่มี"}
+     </div>
+     <button onclick="openTableModal('${tableId}');" style="display: block; width: fit-content; background: linear-gradient(45deg, #000, #d63384); color: #fff; border: 2px solid #000; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; margin: 10px auto;">📊 ดูตารางทั้งหมด</button>
+     ${tableHTML}`;
+  
+  document.getElementById("zeroone").style.display = "block";
+  document.getElementById("zeroone").innerHTML = resultHTML;
+  
+  // บันทึกผลลัพธ์ล่าสุด
+  saveLastResult(resultHTML, tableHTML, maxValue01, selected.join(", ") || "ไม่มี");
+  
+  // เก็บตาราง HTML ไว้สำหรับ modal
+  window.dpTableData = {
+    id: tableId,
+    html: tableHTML,
+    maxValue: maxValue01,
+    selected: selected.join(", ") || "ไม่มี"
+  };
+
+  // บันทึกลงประวัติ
+  let itemsData = [];
+  for (let i = 0; i < n; i++) {
+    itemsData.push({
+      w: parseFloat(document.getElementById("w"+i).value),
+      v: parseFloat(document.getElementById("v"+i).value)
+    });
+  }
+  saveToHistory(n, W, itemsData, maxValueFrac, fracTable, maxValue01, selected.join(", ") || "ไม่มี", tableHTML);
+
+  // เด้งไปยังส่วนแสดงผล
+  setTimeout(() => {
+    document.getElementById("fractional").scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 100);
+}
+</script>
+</body>
+</html>
